@@ -890,3 +890,10 @@ body[data-theme="light"] .nav-links .nav-btn.active {
     background: #393444;
     border-color: #514b60;
 }
+
+
+/* Keep the opacity control functional while making white the default. */
+.chat-bubble {
+    --chat-opacity: 1;
+    background-color: rgba(255, 255, 255, var(--chat-opacity));
+}
