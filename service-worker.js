@@ -1,4 +1,4 @@
-const CACHE_NAME = "yuno-pwa-v9";
+const CACHE_NAME = "yuno-pwa-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
