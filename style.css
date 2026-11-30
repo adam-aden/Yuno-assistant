@@ -848,3 +848,45 @@ body[data-theme="light"] .flood-details-toggle {
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
+
+
+/* Requested visual updates: white Yuno chat and dark navigation bar. */
+.chat-bubble {
+    background-color: #ffffff;
+}
+
+.dialogue-text {
+    color: #242235;
+}
+
+body[data-theme="light"] .chat-bubble {
+    background-color: #ffffff;
+}
+
+body[data-theme="light"] .dialogue-text {
+    color: #242235;
+}
+
+.nav-bar {
+    background-color: #211f29;
+}
+
+body[data-theme="light"] .nav-bar {
+    background-color: #211f29;
+    border-color: #34313f;
+}
+
+body[data-theme="light"] .brand {
+    color: #ffffff;
+}
+
+body[data-theme="light"] .nav-links .nav-btn {
+    color: #c5c1d1;
+}
+
+body[data-theme="light"] .nav-links .nav-btn:hover,
+body[data-theme="light"] .nav-links .nav-btn.active {
+    color: #ffffff;
+    background: #393444;
+    border-color: #514b60;
+}
