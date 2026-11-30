@@ -67,8 +67,7 @@ body {
 }
 
 .chat-bubble {
-    --chat-opacity: 0.9;
-    background-color: rgba(30, 30, 45, var(--chat-opacity));
+    background-color: #ffffff;
     border: 2px solid #8c7ae6;
     border-radius: 16px;
     padding: 16px 22px;
@@ -89,14 +88,14 @@ body {
 
 .char-name {
     font-size: 14px;
-    color: #d6a2e8;
+    color: #6f4aa8;
     font-weight: bold;
     letter-spacing: 0.5px;
 }
 
 .dialogue-text {
     font-size: 17px;
-    color: #ffffff;
+    color: #242235;
     margin-top: 6px;
     line-height: 1.5;
 }
@@ -641,7 +640,7 @@ body[data-theme="light"] #fixed-widget {
 }
 
 body[data-theme="light"] .chat-bubble {
-    background: rgba(255, 255, 255, var(--chat-opacity));
+    background: #ffffff;
     color: #242235;
 }
 
@@ -850,23 +849,6 @@ body[data-theme="light"] .flood-details-toggle {
 }
 
 
-/* Requested visual updates: white Yuno chat and dark navigation bar. */
-.chat-bubble {
-    background-color: #ffffff;
-}
-
-.dialogue-text {
-    color: #242235;
-}
-
-body[data-theme="light"] .chat-bubble {
-    background-color: #ffffff;
-}
-
-body[data-theme="light"] .dialogue-text {
-    color: #242235;
-}
-
 .nav-bar {
     background-color: #211f29;
 }
@@ -889,25 +871,4 @@ body[data-theme="light"] .nav-links .nav-btn.active {
     color: #ffffff;
     background: #393444;
     border-color: #514b60;
-}
-
-
-/* Keep the opacity control functional while making white the default. */
-.chat-bubble {
-    --chat-opacity: 1;
-    background-color: rgba(255, 255, 255, var(--chat-opacity));
-}
-
-/* FINAL FIX: solid white Yuno chat bubble */
-#chat-box.chat-bubble,
-body[data-theme="light"] #chat-box.chat-bubble,
-body[data-theme="dark"] #chat-box.chat-bubble {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    opacity: 1 !important;
-    --chat-opacity: 1;
-}
-
-#chat-box.chat-bubble .dialogue-text {
-    color: #242235 !important;
 }
