@@ -69,7 +69,7 @@ body {
 .chat-bubble {
     --chat-opacity: 0.9;
     background-color: rgba(30, 30, 45, var(--chat-opacity));
-    border: 2px solid #8c7ae6;
+    /*border: 2px solid #ffffff;*/
     border-radius: 16px;
     padding: 16px 22px;
     min-height: 115px;
@@ -84,12 +84,12 @@ body {
     top: 42%;
     border-width: 9px 12px 9px 0;
     border-style: solid;
-    border-color: transparent #8c7ae6 transparent transparent;
+    border-color: transparent #ffffff transparent transparent;
 }
 
 .char-name {
     font-size: 14px;
-    color: #d6a2e8;
+    color: #36263b;
     font-weight: bold;
     letter-spacing: 0.5px;
 }
