@@ -70,7 +70,33 @@ const translations = {
         floodShortProvincePrefix: "จังหวัดระดับสูงสุด: ",
         floodShortStationPrefix: "สถานีใกล้คุณ: ",
         floodMeterUnit: " ม. ",
-        floodCapacity: "% ของความจุลำน้ำ"
+        floodCapacity: "% ของความจุลำน้ำ",
+        fireDescription: "ตรวจสอบจุดความร้อนจากดาวเทียม NASA FIRMS ภายในระยะ 50 กิโลเมตร",
+        fireButton: "ตรวจสอบจุดความร้อนใกล้ฉัน",
+        fireGpsNote: "Yuno จะขอใช้ตำแหน่ง GPS เมื่อคุณกดปุ่มเท่านั้น",
+        fireLoading: "กำลังขอตำแหน่ง GPS และตรวจสอบข้อมูลจุดความร้อนจากดาวเทียมค่ะ...",
+        fireGpsDenied: "ไม่สามารถรับตำแหน่ง GPS ได้ จึงยังค้นหาจุดความร้อนใกล้คุณไม่ได้ค่ะ",
+        fireError: "ขออภัยค่ะ ตอนนี้ไม่สามารถดึงข้อมูลจุดความร้อนจาก NASA FIRMS ได้ กรุณาลองใหม่ภายหลัง",
+        fireNoDetections: "NASA FIRMS ไม่พบจุดความร้อนในระยะ 50 กิโลเมตรในช่วง 5 วันที่ค้นหา ทั้งนี้ไม่ได้ยืนยันว่าไม่มีไฟในพื้นที่ค่ะ",
+        fireFoundPrefix: "NASA FIRMS ตรวจพบจุดความร้อน ",
+        fireFoundMiddle: " จุดภายในระยะ 50 กิโลเมตร จุดที่ใกล้ที่สุดอยู่ห่าง ",
+        fireFoundSuffix: " กิโลเมตร",
+        fireReportTitle: "รายงานจุดความร้อนจาก NASA FIRMS",
+        fireConfidenceLow: "ต่ำ",
+        fireConfidenceNominal: "ปกติ",
+        fireConfidenceHigh: "สูง",
+        fireConfidenceUnknown: "ไม่ระบุ",
+        fireDisclaimer: "หมายเหตุ: จุดความร้อนเป็นการตรวจจับจากดาวเทียม ไม่ใช่การยืนยันว่าเป็นไฟป่าหรือมีไฟกำลังลุกไหม้ ณ จุดนั้น ควรตรวจสอบกับหน่วยงานท้องถิ่นก่อนดำเนินการ",
+        fireDateLabel: "วันที่และเวลา: ",
+        fireDistanceLabel: "ระยะห่าง: ",
+        fireConfidenceLabel: "ความเชื่อมั่น: ",
+        fireFrpLabel: "ค่าพลังงานความร้อน FRP: ",
+        fireSatelliteLabel: "ดาวเทียม: ",
+        fireNoGpsReport: "ไม่ได้รับอนุญาต GPS จึงไม่สามารถคำนวณระยะทางได้",
+        fireDetailsButton: "ดูรายละเอียดจุดตรวจพบ",
+        fireHideDetails: "ซ่อนรายละเอียดจุดตรวจพบ",
+        fireNoTime: "ไม่ระบุเวลา"
+
     
     },
     en: {
@@ -135,7 +161,33 @@ const translations = {
         floodShortProvincePrefix: "Highest-alert provinces: ",
         floodShortStationPrefix: "Nearest station: ",
         floodMeterUnit: " m ",
-        floodCapacity: "% of river capacity"
+        floodCapacity: "% of river capacity",
+        fireDescription: "Check satellite-detected thermal hotspots from NASA FIRMS within 50 km",
+        fireButton: "Check nearby hotspots",
+        fireGpsNote: "Yuno only requests GPS access when you tap the button.",
+        fireLoading: "Requesting your GPS location and checking satellite hotspot data...",
+        fireGpsDenied: "GPS location was unavailable, so nearby hotspots could not be checked.",
+        fireError: "Sorry, NASA FIRMS hotspot data is unavailable right now. Please try again later.",
+        fireNoDetections: "NASA FIRMS found no hotspots within 50 km during the 5-day search window. This does not confirm that the area is fire-free.",
+        fireFoundPrefix: "NASA FIRMS detected ",
+        fireFoundMiddle: " hotspot detections within 50 km. The nearest detection is ",
+        fireFoundSuffix: " km away",
+        fireReportTitle: "NASA FIRMS hotspot report",
+        fireConfidenceLow: "Low",
+        fireConfidenceNominal: "Nominal",
+        fireConfidenceHigh: "High",
+        fireConfidenceUnknown: "Unknown",
+        fireDisclaimer: "Note: Hotspots are satellite detections. They do not confirm a wildfire or an active fire at the location. Check with local authorities before taking action.",
+        fireDateLabel: "Date and time: ",
+        fireDistanceLabel: "Distance: ",
+        fireConfidenceLabel: "Confidence: ",
+        fireFrpLabel: "Fire Radiative Power (FRP): ",
+        fireSatelliteLabel: "Satellite: ",
+        fireNoGpsReport: "GPS permission was not granted, so distance cannot be calculated.",
+        fireDetailsButton: "View hotspot details",
+        fireHideDetails: "Hide hotspot details",
+        fireNoTime: "Time unavailable"
+
     
     }
 };
@@ -677,6 +729,129 @@ async function checkFlood() {
         if (detailButton) detailButton.hidden = true;
         if (detailPanel) detailPanel.hidden = true;
         setDialogue(t.floodError, IMG_ALERT);
+        scheduleFloodIdle();
+    }
+}
+
+
+function formatFireDetectionTime(dateValue, timeValue, language = "th") {
+    const rawTime = String(timeValue || "").padStart(4, "0");
+    const hour = Number(rawTime.slice(0, 2));
+    const minute = Number(rawTime.slice(2, 4));
+    if (!dateValue || !Number.isInteger(hour) || !Number.isInteger(minute) ||
+        hour > 23 || minute > 59) return translations[language].fireNoTime;
+    const date = new Date(`${dateValue}T${rawTime.slice(0, 2)}:${rawTime.slice(2, 4)}:00Z`);
+    if (Number.isNaN(date.getTime())) return translations[language].fireNoTime;
+    return date.toLocaleString(language === "en" ? "en-GB" : "th-TH", {
+        timeZone: "Asia/Bangkok",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function fireConfidenceLabel(value, language = "th") {
+    const t = translations[language];
+    const key = String(value || "").toLowerCase();
+    if (key === "l") return t.fireConfidenceLow;
+    if (key === "n") return t.fireConfidenceNominal;
+    if (key === "h") return t.fireConfidenceHigh;
+    return t.fireConfidenceUnknown;
+}
+
+function toggleFireDetails() {
+    const panel = document.getElementById("fire-details");
+    const button = document.getElementById("fire-details-toggle");
+    if (!panel || !button) return;
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    const lang = localStorage.getItem("yuno-language") === "en" ? "en" : "th";
+    button.textContent = opening ? translations[lang].fireHideDetails : translations[lang].fireDetailsButton;
+    button.setAttribute("aria-expanded", String(opening));
+}
+
+// ตรวจจุดความร้อนจาก NASA FIRMS ผ่าน Supabase Edge Function
+async function checkFireHotspots() {
+    const lang = localStorage.getItem("yuno-language") === "en" ? "en" : "th";
+    const t = translations[lang];
+    const detailButton = document.getElementById("fire-details-toggle");
+    const detailPanel = document.getElementById("fire-details");
+    if (detailButton) detailButton.hidden = true;
+    if (detailPanel) detailPanel.hidden = true;
+    setDialogue(t.fireLoading, IMG_ALERT);
+
+    let location;
+    try {
+        location = await getFloodLocation();
+    } catch (error) {
+        setDialogue(t.fireGpsDenied, IMG_IDLE);
+        scheduleFloodIdle();
+        return;
+    }
+
+    try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/smart-api`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+            },
+            body: JSON.stringify(location)
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || `NASA FIRMS request failed (${response.status})`);
+        }
+
+        const detections = Array.isArray(result.detections) ? result.detections : [];
+        const fullLines = [
+            t.fireReportTitle,
+            `${t.fireDateLabel}${new Date(result.fetchedAt || Date.now()).toLocaleString(lang === "en" ? "en-GB" : "th-TH", { timeZone: "Asia/Bangkok" })}`,
+            `Search radius: ${result.radiusKm || 50} km · Search window: ${result.dayRange || 5} days`
+        ];
+
+        if (!detections.length) {
+            setDialogue(t.fireNoDetections, IMG_IDLE);
+            fullLines.push(t.fireNoDetections);
+        } else {
+            const nearest = detections[0];
+            setDialogue(
+                t.fireFoundPrefix + detections.length + t.fireFoundMiddle +
+                Number(nearest.distanceKm).toFixed(1) + t.fireFoundSuffix,
+                IMG_ALERT
+            );
+
+            detections.slice(0, 20).forEach((item, index) => {
+                fullLines.push(
+                    `${index + 1}. ${t.fireDistanceLabel}${Number(item.distanceKm).toFixed(1)} km`,
+                    `   ${t.fireDateLabel}${formatFireDetectionTime(item.date, item.time, lang)}`,
+                    `   ${t.fireConfidenceLabel}${fireConfidenceLabel(item.confidence, lang)}`,
+                    `   ${t.fireFrpLabel}${item.frp || "—"} MW`,
+                    `   ${t.fireSatelliteLabel}${item.satellite || result.satellite || "—"}`
+                );
+            });
+        }
+
+        fullLines.push(t.fireDisclaimer);
+        const detailContent = document.getElementById("fire-details-content");
+        const detailTitle = document.getElementById("fire-details-title");
+        if (detailContent) detailContent.textContent = stripEmoji(fullLines.join("\n"));
+        if (detailTitle) detailTitle.textContent = t.fireReportTitle;
+        if (detailButton) {
+            detailButton.hidden = false;
+            detailButton.textContent = t.fireDetailsButton;
+            detailButton.setAttribute("aria-expanded", "false");
+        }
+        scheduleFloodIdle();
+    } catch (error) {
+        console.error("checkFireHotspots:", String(error));
+        setDialogue(t.fireError, IMG_IDLE);
+        if (detailButton) detailButton.hidden = true;
+        if (detailPanel) detailPanel.hidden = true;
         scheduleFloodIdle();
     }
 }
