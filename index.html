@@ -83,6 +83,17 @@
                 </section>
                 <small data-i18n="floodGpsNote">ระบบจะขออนุญาตใช้ตำแหน่ง GPS เฉพาะเมื่อคุณกดปุ่ม</small>
             </div>
+            <div class="fire-monitor">
+                <p data-i18n="fireDescription">ตรวจสอบจุดความร้อนจากดาวเทียม NASA FIRMS ภายในระยะ 50 กิโลเมตร</p>
+                <button class="nav-btn fire-button" type="button" onclick="checkFireHotspots()" data-i18n="fireButton">ตรวจสอบจุดความร้อนใกล้ฉัน</button>
+                <button class="flood-details-toggle" id="fire-details-toggle" type="button"
+                    onclick="toggleFireDetails()" aria-expanded="false" hidden>ดูรายละเอียดจุดตรวจพบ</button>
+                <section class="flood-details" id="fire-details" aria-live="polite" hidden>
+                    <h3 id="fire-details-title">รายงานจุดความร้อนจาก NASA FIRMS</h3>
+                    <pre id="fire-details-content"></pre>
+                </section>
+                <small data-i18n="fireGpsNote">Yuno จะขอใช้ตำแหน่ง GPS เมื่อคุณกดปุ่มเท่านั้น</small>
+            </div>
         </div>
 
         <!-- หน้า Settings แยกจากหน้า To-Do -->
