@@ -899,3 +899,86 @@ body[data-theme="light"] .nav-links .nav-btn.active {
     background: #393444;
     border-color: #514b60;
 }
+
+
+/* Image-backed disaster cards (user-provided images in /static) */
+.disaster-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 230px;
+    padding: 30px 24px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 16px;
+    background-color: #242230;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+}
+
+.disaster-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(12, 12, 20, .48) 0%,
+        rgba(12, 12, 20, .78) 100%
+    );
+    pointer-events: none;
+}
+
+.disaster-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.disaster-card p,
+.disaster-card small {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #fff !important;
+    line-height: 1.55;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+}
+
+.disaster-card small {
+    font-size: 12px;
+}
+
+.earthquake-card {
+    background-image: url("./static/earthquake-bg.jpg");
+}
+
+.flood-card {
+    background-image: url("./static/flood-bg.jpg");
+}
+
+.fire-card {
+    background-image: url("./static/fire-bg.jpg");
+}
+
+/* Keep the existing flood/fire layout while giving each panel its own image. */
+.flood-monitor.disaster-card,
+.fire-monitor.disaster-card {
+    margin-top: 18px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, .16);
+}
+
+@media (max-width: 600px) {
+    .disaster-card {
+        min-height: 210px;
+        padding: 26px 16px;
+        border-radius: 13px;
+    }
+}
