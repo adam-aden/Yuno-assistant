@@ -70,9 +70,11 @@
         </div>
 
         <div id="earthquake-section" style="display: none;">
-            <p id="earthquake-description" style="color: #aaa; margin-bottom: 18px; font-size: 15px;" data-i18n="earthquakeDescription">ระบบดึงข้อมูลรายงานแผ่นดินไหวล่าสุดแบบเรียลไทม์</p>
-            <button class="nav-btn" style="padding: 14px 28px; font-size: 16px;" onclick="checkEarthquake()" data-i18n="earthquakeRefresh">🌐 อัปเดตข้อมูลแผ่นดินไหวล่าสุด</button>
-            <div class="flood-monitor">
+            <div class="disaster-card earthquake-card">
+                <p id="earthquake-description" style="color: #aaa; margin-bottom: 18px; font-size: 15px;" data-i18n="earthquakeDescription">ระบบดึงข้อมูลรายงานแผ่นดินไหวล่าสุดแบบเรียลไทม์</p>
+                <button class="nav-btn" style="padding: 14px 28px; font-size: 16px;" onclick="checkEarthquake()" data-i18n="earthquakeRefresh">🌐 อัปเดตข้อมูลแผ่นดินไหวล่าสุด</button>
+            </div>
+            <div class="flood-monitor disaster-card flood-card">
                 <p data-i18n="floodDescription">ตรวจสอบจังหวัดที่มีสถานการณ์น้ำท่วมและสถานีวัดน้ำที่อยู่ใกล้ตำแหน่งของคุณ</p>
                 <button class="nav-btn flood-button" type="button" onclick="checkFlood()" data-i18n="floodButton">🌊 ตรวจสอบน้ำท่วมใกล้ฉัน</button>
                 <button class="flood-details-toggle" id="flood-details-toggle" type="button"
@@ -83,7 +85,7 @@
                 </section>
                 <small data-i18n="floodGpsNote">ระบบจะขออนุญาตใช้ตำแหน่ง GPS เฉพาะเมื่อคุณกดปุ่ม</small>
             </div>
-            <div class="fire-monitor">
+            <div class="fire-monitor disaster-card fire-card">
                 <p data-i18n="fireDescription">ตรวจสอบจุดความร้อนจากดาวเทียม NASA FIRMS ภายในระยะ 50 กิโลเมตร</p>
                 <button class="nav-btn fire-button" type="button" onclick="checkFireHotspots()" data-i18n="fireButton">ตรวจสอบจุดความร้อนใกล้ฉัน</button>
                 <button class="flood-details-toggle" id="fire-details-toggle" type="button"
