@@ -1055,3 +1055,17 @@ body[data-theme="light"] .brand {
         animation-delay: 0s;
     }
 }
+
+/* Welcome intro: gentle opacity fades only, with no zoom or bounce. */
+.welcome-screen {
+    transition: opacity .75s ease, visibility .75s ease;
+}
+.welcome-backdrop-image,
+.welcome-slide {
+    transform: none !important;
+    transition: opacity .7s ease !important;
+}
+.welcome-slide.is-visible,
+.welcome-backdrop-image.is-visible {
+    transform: none !important;
+}
