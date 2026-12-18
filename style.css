@@ -972,3 +972,68 @@ body[data-theme="light"] .brand {
         border-radius: 13px;
     }
 }
+
+
+/* Full-screen Yuno welcome animation */
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #08070d;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .85s ease, visibility .85s ease;
+}
+.welcome-screen.is-closing {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.welcome-backdrop,
+.welcome-slides {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+.welcome-backdrop-image {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    object-fit: cover;
+    filter: blur(24px) brightness(.34);
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1.1s ease;
+}
+.welcome-backdrop-image.is-visible { opacity: 1; }
+.welcome-slides {
+    display: grid;
+    place-items: center;
+    background: rgba(5, 4, 10, .18);
+}
+.welcome-slide {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transform: scale(1.035);
+    transition: opacity 1.1s ease, transform 2.2s ease;
+}
+.welcome-slide.is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .welcome-screen,
+    .welcome-slide,
+    .welcome-backdrop-image {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
