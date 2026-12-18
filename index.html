@@ -183,5 +183,37 @@
             });
         }
     </script>
+
+    <script>
+        // Yuno welcome sequence controller: always release the overlay.
+        (() => {
+            const screen = document.getElementById("welcome-screen");
+            if (!screen) return;
+
+            const slides = screen.querySelectorAll(".welcome-slide");
+            const backdrops = screen.querySelectorAll(".welcome-backdrop-image");
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                screen.remove();
+                return;
+            }
+
+            const showSlide = index => {
+                slides.forEach((image, i) => image.classList.toggle("is-visible", i === index));
+                backdrops.forEach((image, i) => image.classList.toggle("is-visible", i === index));
+            };
+
+            // Show each image for one second, then fade the welcome screen away.
+            window.setTimeout(() => showSlide(1), 1000);
+            window.setTimeout(() => {
+                screen.classList.add("is-closing");
+                window.setTimeout(() => screen.remove(), 900);
+            }, 2000);
+
+            // Safety fallback: the app must never remain blocked by the intro.
+            window.setTimeout(() => screen.remove(), 4500);
+        })();
+    </script>
+
 </body>
 </html>
