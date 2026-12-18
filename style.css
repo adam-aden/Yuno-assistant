@@ -1069,3 +1069,16 @@ body[data-theme="light"] .brand {
 .welcome-backdrop-image.is-visible {
     transform: none !important;
 }
+
+
+/* Desktop welcome artwork sizing: keep the full character visible. */
+@media (min-width: 601px) {
+    .welcome-slide {
+        width: auto;
+        height: auto;
+        max-width: 82vw;
+        max-height: 86vh;
+        object-fit: contain;
+        object-position: center;
+    }
+}
