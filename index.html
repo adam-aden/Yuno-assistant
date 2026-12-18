@@ -7,10 +7,22 @@
     <meta name="description" content="ผู้ช่วยจัดการรายการงาน Yuno">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./static/yuno-icon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./style.css?v=24">
+    <link rel="stylesheet" href="./style.css?v=25">
     <title>Yuno To-Do Companion</title>
 </head>
 <body>
+
+    <!-- Full-screen welcome sequence: replace these two image files in /static. -->
+    <div id="welcome-screen" class="welcome-screen" role="presentation" aria-hidden="true">
+        <div class="welcome-backdrop" aria-hidden="true">
+            <img class="welcome-backdrop-image is-visible" src="./static/welcome-1.jpg" alt="">
+            <img class="welcome-backdrop-image" src="./static/welcome-2.jpg" alt="">
+        </div>
+        <div class="welcome-slides" aria-hidden="true">
+            <img class="welcome-slide is-visible" src="./static/welcome-1.jpg" alt="">
+            <img class="welcome-slide" src="./static/welcome-2.jpg" alt="">
+        </div>
+    </div>
 
     <!-- 1. ส่วนหัวลอยติดจอ (ตัวละครซ้าย กล่องข้อความขวา ขยายเต็มจอคอม) -->
     <div id="fixed-widget">
