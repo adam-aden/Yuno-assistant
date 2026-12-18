@@ -655,8 +655,7 @@ body[data-theme="light"] #earthquake-section {
     border-color: #e3e0ed;
 }
 
-body[data-theme="light"] .nav-title,
-body[data-theme="light"] .brand {
+body[data-theme="light"] .nav-title {
     color: #29263a;
 }
 
@@ -881,23 +880,14 @@ body[data-theme="light"] .fire-monitor small { color: #777287; }
 }
 
 body[data-theme="light"] .nav-bar {
-    background-color: #211f29;
-    border-color: #34313f;
+    background-color: #ffffff;
+    border-color: #e3e0ed;
 }
 
 body[data-theme="light"] .brand {
-    color: #ffffff;
-}
-
-body[data-theme="light"] .nav-links .nav-btn {
-    color: #c5c1d1;
-}
-
-body[data-theme="light"] .nav-links .nav-btn:hover,
-body[data-theme="light"] .nav-links .nav-btn.active {
-    color: #ffffff;
-    background: #393444;
-    border-color: #514b60;
+    color: #0c0c0c !important;
+    border-radius: 6px;
+    padding: 4px 8px;
 }
 
 
@@ -980,5 +970,115 @@ body[data-theme="light"] .nav-links .nav-btn.active {
         min-height: 210px;
         padding: 26px 16px;
         border-radius: 13px;
+    }
+}
+
+
+/* Full-screen Yuno welcome animation */
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #08070d;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .85s ease, visibility .85s ease;
+}
+.welcome-screen.is-closing {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.welcome-backdrop,
+.welcome-slides {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+.welcome-backdrop-image {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    object-fit: cover;
+    filter: blur(24px) brightness(.34);
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1.1s ease;
+}
+.welcome-backdrop-image.is-visible { opacity: 1; }
+.welcome-slides {
+    display: grid;
+    place-items: center;
+    background: rgba(5, 4, 10, .18);
+}
+.welcome-slide {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transform: scale(1.035);
+    transition: opacity 1.1s ease, transform 2.2s ease;
+}
+.welcome-slide.is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .welcome-screen,
+    .welcome-slide,
+    .welcome-backdrop-image {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
+
+
+/* CSS-only failsafe: hide the intro even if JavaScript or a CDN is delayed. */
+.welcome-screen {
+    animation: yuno-welcome-failsafe 0.01ms linear 2.85s forwards;
+}
+@keyframes yuno-welcome-failsafe {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .welcome-screen {
+        animation-delay: 0s;
+    }
+}
+
+/* Welcome intro: gentle opacity fades only, with no zoom or bounce. */
+.welcome-screen {
+    transition: opacity .75s ease, visibility .75s ease;
+}
+.welcome-backdrop-image,
+.welcome-slide {
+    transform: none !important;
+    transition: opacity .7s ease !important;
+}
+.welcome-slide.is-visible,
+.welcome-backdrop-image.is-visible {
+    transform: none !important;
+}
+
+
+/* Desktop welcome artwork sizing: keep the full character visible. */
+@media (min-width: 601px) {
+    .welcome-slide {
+        width: auto;
+        height: auto;
+        max-width: 82vw;
+        max-height: 86vh;
+        object-fit: contain;
+        object-position: center;
     }
 }
