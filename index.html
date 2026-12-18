@@ -7,7 +7,7 @@
     <meta name="description" content="ผู้ช่วยจัดการรายการงาน Yuno">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./static/yuno-icon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./style.css?v=25">
+    <link rel="stylesheet" href="./style.css?v=26">
     <title>Yuno To-Do Companion</title>
 </head>
 <body>
@@ -23,6 +23,37 @@
             <img class="welcome-slide" src="./static/welcome-2.jpg" alt="">
         </div>
     </div>
+
+    <script>
+        // Yuno welcome sequence controller: always release the overlay.
+        (() => {
+            const screen = document.getElementById("welcome-screen");
+            if (!screen) return;
+
+            const slides = screen.querySelectorAll(".welcome-slide");
+            const backdrops = screen.querySelectorAll(".welcome-backdrop-image");
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                screen.remove();
+                return;
+            }
+
+            const showSlide = index => {
+                slides.forEach((image, i) => image.classList.toggle("is-visible", i === index));
+                backdrops.forEach((image, i) => image.classList.toggle("is-visible", i === index));
+            };
+
+            // Show each image for one second, then fade the welcome screen away.
+            window.setTimeout(() => showSlide(1), 1000);
+            window.setTimeout(() => {
+                screen.classList.add("is-closing");
+                window.setTimeout(() => screen.remove(), 900);
+            }, 2000);
+
+            // Safety fallback: the app must never remain blocked by the intro.
+            window.setTimeout(() => screen.remove(), 4500);
+        })();
+    </script>
 
     <!-- 1. ส่วนหัวลอยติดจอ (ตัวละครซ้าย กล่องข้อความขวา ขยายเต็มจอคอม) -->
     <div id="fixed-widget">
@@ -174,7 +205,7 @@
         </section>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./script.js?v=24"></script>
+    <script src="./script.js?v=25"></script>
     <script>
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
@@ -184,36 +215,7 @@
         }
     </script>
 
-    <script>
-        // Yuno welcome sequence controller: always release the overlay.
-        (() => {
-            const screen = document.getElementById("welcome-screen");
-            if (!screen) return;
 
-            const slides = screen.querySelectorAll(".welcome-slide");
-            const backdrops = screen.querySelectorAll(".welcome-backdrop-image");
-
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                screen.remove();
-                return;
-            }
-
-            const showSlide = index => {
-                slides.forEach((image, i) => image.classList.toggle("is-visible", i === index));
-                backdrops.forEach((image, i) => image.classList.toggle("is-visible", i === index));
-            };
-
-            // Show each image for one second, then fade the welcome screen away.
-            window.setTimeout(() => showSlide(1), 1000);
-            window.setTimeout(() => {
-                screen.classList.add("is-closing");
-                window.setTimeout(() => screen.remove(), 900);
-            }, 2000);
-
-            // Safety fallback: the app must never remain blocked by the intro.
-            window.setTimeout(() => screen.remove(), 4500);
-        })();
-    </script>
 
 </body>
 </html>
