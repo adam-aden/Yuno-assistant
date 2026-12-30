@@ -582,152 +582,82 @@ function scheduleFloodIdle() {
     }, 4000);
 }
 
-// ตรวจสถานการณ์น้ำท่วมจากข้อมูลจังหวัดและสถานีวัดน้ำ
+// ThaiWater: station readings, not official province-wide flood warnings.
 async function checkFlood() {
     const lang = localStorage.getItem("yuno-language") === "en" ? "en" : "th";
     const t = translations[lang];
+    const en = lang === "en";
+    const label = (th, english) => en ? english : th;
     setDialogue(t.floodLoading, IMG_ALERT);
-
     let location = null;
-    let locationNote = "";
+    try { location = await getFloodLocation(); } catch (error) { /* GPS optional */ }
+    const detailButton = document.getElementById("flood-details-toggle");
+    const detailPanel = document.getElementById("flood-details");
+    if (detailButton) detailButton.hidden = true;
+    if (detailPanel) detailPanel.hidden = true;
     try {
-        location = await getFloodLocation();
-    } catch (error) {
-        locationNote = t.floodNoGps;
-    }
-
-    try {
-        const [provinceResponse, stationResponse] = await Promise.all([
-            fetch("https://watch.purrism.com/api/v1/provinces"),
-            fetch("https://watch.purrism.com/api/v1/stations?kind=waterlevel")
-        ]);
-        if (!provinceResponse.ok || !stationResponse.ok) {
-            throw new Error("Flood data service unavailable");
-        }
-
-        const [provinceData, stationData] = await Promise.all([
-            provinceResponse.json(),
-            stationResponse.json()
-        ]);
-        const provinces = Array.isArray(provinceData.provinces) ? provinceData.provinces : [];
-        const features = Array.isArray(stationData.features) ? stationData.features : [];
-        if (!provinces.length) throw new Error("No province data");
-
+        const response = await fetch("https://api-v3.thaiwater.net/api/v1/thaiwater30/public/waterlevel_load");
+        if (!response.ok) throw new Error("ThaiWater HTTP " + response.status);
+        const payload = await response.json();
+        const rows = payload.waterlevel_data?.data;
+        if (!Array.isArray(rows)) throw new Error("Invalid ThaiWater response");
         const now = Date.now();
-        const freshStations = features.filter(feature => {
-            const props = feature.properties || {};
-            const coords = feature.geometry && feature.geometry.coordinates;
-            const ts = props.ts ? new Date(props.ts).getTime() : 0;
-            return coords && Number.isFinite(coords[0]) && Number.isFinite(coords[1]) &&
-                props.status !== "stale" && ts > 0 && now - ts <= 6 * 60 * 60 * 1000;
+        const numeric = v => v !== null && v !== undefined && String(v).trim() !== "" && Number.isFinite(Number(v));
+        const timestamp = v => {
+            if (!v) return NaN;
+            const str = String(v).trim().replace(" ", "T");
+            return Date.parse(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(str) ? str : str + "+07:00");
+        };
+        const timeLabel = v => {
+            const ms = timestamp(v);
+            return Number.isFinite(ms) ? new Date(ms).toLocaleString(en ? "en-GB" : "th-TH", {
+                timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+            }) : label("ไม่ระบุเวลา", "Time unavailable");
+        };
+        const candidates = rows.filter(r => {
+            const st = r.station || {};
+            const ts = timestamp(r.waterlevel_datetime);
+            return numeric(st.tele_station_lat) && numeric(st.tele_station_long) &&
+                Math.abs(Number(st.tele_station_lat)) <= 90 && Math.abs(Number(st.tele_station_long)) <= 180 &&
+                numeric(r.waterlevel_msl) && Number.isFinite(ts) && ts <= now + 300000 && now - ts <= 24 * 60 * 60 * 1000;
         });
-
-        const activeProvinces = provinces
-            .filter(province => Number(province.level) > 0)
-            .sort((a, b) => Number(b.level) - Number(a.level));
-
-        const topLevel = activeProvinces.length ? Number(activeProvinces[0].level) : 0;
-        const topProvinces = activeProvinces.filter(province => Number(province.level) === topLevel);
-        let nearestTopStation = null;
-        let nearestAnyStation = null;
-
-        if (location && freshStations.length) {
-            freshStations.forEach(feature => {
-                const [lon, lat] = feature.geometry.coordinates;
-                const distance = distanceKm(location.lat, location.lon, lat, lon);
-                const item = { feature, distance };
-                if (!nearestAnyStation || distance < nearestAnyStation.distance) nearestAnyStation = item;
-                if (topProvinces.some(province => province.slug === feature.properties.province)) {
-                    if (!nearestTopStation || distance < nearestTopStation.distance) nearestTopStation = item;
-                }
-            });
-        }
-
-        const updatedAt = provinceData.updated_at;
-        const updatedMs = updatedAt ? new Date(updatedAt).getTime() : 0;
-        const dataIsOld = !updatedMs || now - updatedMs > 6 * 60 * 60 * 1000;
-        const fullLines = [t.floodTitle];
-
-        fullLines.push(dataIsOld
-            ? t.floodStale
-            : t.floodUpdated + formatFloodTime(updatedAt, lang));
-
-        if (topProvinces.length) {
-            const names = topProvinces.slice(0, 3).map(p => p.name_th).join(", ");
-            fullLines.push(t.floodHighestProvince + names);
-            fullLines.push(t.floodAssessment + floodLevelLabel(topLevel, lang));
-            const reasons = topProvinces[0].summary;
-            if (reasons) fullLines.push(t.floodDetailsLabel + reasons);
+        const ranked = location ? candidates.map(r => ({
+            r, distance: distanceKm(location.lat, location.lon, Number(r.station.tele_station_lat), Number(r.station.tele_station_long))
+        })).sort((a, b) => a.distance - b.distance) : [];
+        const nearest = ranked[0];
+        const title = label("รายงานระดับน้ำจาก ThaiWater", "ThaiWater water-level report");
+        const disclaimer = label("ระดับน้ำสถานีไม่ใช่ประกาศเตือนภัยน้ำท่วม โปรดตรวจสอบประกาศจากหน่วยงานทางการ", "Station readings are not official flood warnings. Check official alerts.");
+        const noData = label("ไม่พบข้อมูลสถานีที่อัปเดตภายใน 24 ชั่วโมง", "No station readings updated within 24 hours");
+        const gps = label("กรุณาอนุญาต GPS เพื่อค้นหาสถานีใกล้คุณ", "Allow GPS to find nearby stations");
+        const lines = [title];
+        if (nearest) {
+            const r = nearest.r, st = r.station;
+            const name = st.tele_station_name?.[lang] || st.tele_station_name?.th || st.tele_station_name?.en || "-";
+            const province = r.geocode?.province_name?.[lang] || r.geocode?.province_name?.th || "-";
+            const level = Number(r.waterlevel_msl).toFixed(2) + " m MSL";
+            const bank = r.diff_wl_bank_text && numeric(r.diff_wl_bank)
+                ? r.diff_wl_bank_text + ": " + r.diff_wl_bank + " m" : "";
+            lines.push(t.floodNearbyStation + name + " (" + province + ")");
+            lines.push(label("ระยะทางเส้นตรง: ", "Straight-line distance: ") + nearest.distance.toFixed(1) + " km");
+            lines.push(t.floodWaterLevel + level);
+            if (bank) lines.push(bank);
+            lines.push(t.floodReadAt + timeLabel(r.waterlevel_datetime));
+            setDialogue([title, name + " · " + province, level + " · " + nearest.distance.toFixed(1) + " km", disclaimer].join("\n"), IMG_ALERT);
         } else {
-            fullLines.push(t.floodNoProvince);
+            lines.push(location ? noData : gps);
+            setDialogue(lines.join("\n"), IMG_ALERT);
         }
-
-        let nearestSummary = t.floodNoNearbySummary;
-        let nearbySummary = t.floodNoFreshStation;
-        if (location) {
-            if (nearestTopStation) {
-                const props = nearestTopStation.feature.properties;
-                fullLines.push(t.floodGpsToStation +
-                    nearestTopStation.distance.toFixed(1) + t.floodDistanceUnit + "(" +
-                    [props.name, props.amphoe, props.province].filter(Boolean).join(", ") + ")");
-                nearestSummary = nearestTopStation.distance.toFixed(1) + t.floodDistanceSummary;
-            } else {
-                fullLines.push(t.floodNoTopStation);
-            }
-            if (nearestAnyStation) {
-                const props = nearestAnyStation.feature.properties;
-                const stationName = [props.name, props.amphoe].filter(Boolean).join(", ");
-                fullLines.push(t.floodNearbyStation + stationName);
-                nearbySummary = stationName || nearbySummary;
-                if (Number.isFinite(Number(props.value))) {
-                    fullLines.push(t.floodWaterLevel + Number(props.value).toFixed(2) +
-                        t.floodMeterUnit + " · " + (Number.isFinite(Number(props.pct)) ? Number(props.pct).toFixed(1) + t.floodCapacity : t.floodNoPercent));
-                }
-                fullLines.push(t.floodStationStatus + (props.status === "critical" ? t.floodCritical :
-                    props.status === "watch" ? t.floodWatch : t.floodNormal) +
-                    t.floodReadAt + formatFloodTime(props.ts, lang));
-            }
-        } else {
-            fullLines.push(locationNote + t.floodGpsHint);
-        }
-
-        fullLines.push(t.floodDisclaimer);
-
-        const provinceSummary = topProvinces.length
-            ? topProvinces.slice(0, 2).map(p => p.name_th).join(", ") + " · " + floodLevelLabel(topLevel, lang)
-            : t.floodNoProvince;
-        const nearbyLevel = nearestAnyStation
-            ? (nearestAnyStation.feature.properties.status === "critical" ? t.floodCritical :
-               nearestAnyStation.feature.properties.status === "watch" ? t.floodWatch : t.floodNormal)
-            : t.floodNoData;
-        const shortLines = [
-            t.floodShortProvincePrefix + provinceSummary,
-            t.floodShortStationPrefix + (nearestAnyStation ? nearbySummary : location ? t.floodNoStationData : t.floodGpsDenied),
-            nearestTopStation ? t.floodNearestDistance + nearestSummary :
-                (dataIsOld ? t.floodNoProvinceData : t.floodSeeFull)
-        ];
-        if (nearestAnyStation) {
-            const p = nearestAnyStation.feature.properties;
-            shortLines[1] += " · " + (Number.isFinite(Number(p.value)) ? Number(p.value).toFixed(2) + t.floodMeterUnit : t.floodNoLevel) + " · " + nearbyLevel;
-        }
-        setDialogue(shortLines.join("\n"), IMG_ALERT);
-        scheduleFloodIdle();
+        lines.push(disclaimer);
         const detail = document.getElementById("flood-details-content");
-        const detailButton = document.getElementById("flood-details-toggle");
-        const detailPanel = document.getElementById("flood-details");
         if (detail && detailButton && detailPanel) {
-            detail.textContent = stripEmoji(fullLines.join("\n"));
-            detailPanel.hidden = true;
+            detail.textContent = stripEmoji(lines.join("\n"));
             detailButton.hidden = false;
             detailButton.textContent = t.floodViewDetails;
             detailButton.setAttribute("aria-expanded", "false");
         }
+        scheduleFloodIdle();
     } catch (error) {
         console.error("checkFlood:", error);
-        const detailButton = document.getElementById("flood-details-toggle");
-        const detailPanel = document.getElementById("flood-details");
-        if (detailButton) detailButton.hidden = true;
-        if (detailPanel) detailPanel.hidden = true;
         setDialogue(t.floodError, IMG_ALERT);
         scheduleFloodIdle();
     }
